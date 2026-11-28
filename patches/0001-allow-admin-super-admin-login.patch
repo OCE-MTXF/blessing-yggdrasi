@@ -1,0 +1,32 @@
+--- a/src/Profiles.php
++++ b/src/Profiles.php
+@@ -35,7 +35,8 @@
+ 
+     public function eligible(User $user): bool
+     {
+-        return $user->permission === User::NORMAL && app(AccountSecurity::class)->allowsOAuth($user);
++        // Administrators and super-admins may use external login too; allowsOAuth() still rejects banned/blocked accounts.
++        return app(AccountSecurity::class)->allowsOAuth($user);
+     }
+ 
+     public function assertConfigured(): void
+--- a/src/Sessions.php
++++ b/src/Sessions.php
+@@ -191,7 +191,7 @@
+             ->leftJoin('players as p', fn ($join) => $join->on('p.pid', '=', 't.player_id')->on('p.uid', '=', 't.user_id'))
+             ->where('t.expires_at', '>', $now)
+             ->whereColumn('t.account_version', 'u.account_version')
+-            ->where('u.permission', User::NORMAL)
++            ->where('u.permission', '<>', User::BANNED)
+             ->where(fn ($query) => $query->whereNull('t.player_id')->orWhereNotNull('p.pid'))
+             ->select(['t.id', 't.player_id', 't.client_cipher', 't.expires_at', 'p.name as player_name',
+                 ...array_map(fn (string $column) => 'u.'.$column, self::ACCOUNT_COLUMNS)]);
+@@ -205,7 +205,7 @@
+ 
+     private function allows(User $user): bool
+     {
+-        return $user->permission === User::NORMAL && $this->security->allowsOAuth($user);
++        return $this->security->allowsOAuth($user);
+     }
+ 
+     /** @return array{id: int, user: User, pid: ?int, clientCipher: string}|null */

@@ -1,0 +1,17 @@
+{
+  "name": "blessing-yggdrasil",
+  "version": "1.0.0",
+  "title": "Blessing Yggdrasil",
+  "description": "Reviewed, read-only texture and standard Java Yggdrasil authentication for Blessing Skin 6.0.3.",
+  "namespace": "BlessingYggdrasil",
+  "require": {
+    "blessing-skin-server": "6.0.3",
+    "php": "~8.6.0"
+  },
+  "enchants": {
+    "conflicts": {
+      "yggdrasil-api": "*",
+      "yggdrasil-connect": "*"
+    }
+  }
+}
